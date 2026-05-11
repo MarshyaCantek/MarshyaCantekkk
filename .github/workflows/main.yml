@@ -1,0 +1,118 @@
+name: I Love U Contribution Art
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw-art:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Git
+        run: |
+          git config user.name "MarshyaCantek"
+          git config user.email "252011025@asia.ac.id"
+
+      - name: Generate Contribution Art
+        shell: bash
+        run: |
+
+          FILE="art.txt"
+          touch $FILE
+
+          # Mulai dari 364 hari lalu
+          START_DATE=$(date -d "364 days ago" +%Y-%m-%d)
+
+          # Grid contribution (7 hari x 53 minggu)
+          # 1 = commit
+          # 0 = kosong
+
+          declare -a GRID=(
+
+          # I
+          "0011111000000000000000000000000000000000000000000"
+          "0001100000000000000000000000000000000000000000000"
+          "0001100000000000000000000000000000000000000000000"
+          "0001100000000000000000000000000000000000000000000"
+          "0001100000000000000000000000000000000000000000000"
+          "0001100000000000000000000000000000000000000000000"
+          "0011111000000000000000000000000000000000000000000"
+
+          # LOVE HEART
+          "0000000000011000110000000000000000000000000000000"
+          "0000000001111111111100000000000000000000000000000"
+          "0000000011111111111110000000000000000000000000000"
+          "0000000011111111111110000000000000000000000000000"
+          "0000000001111111111100000000000000000000000000000"
+          "0000000000111111111000000000000000000000000000000"
+          "0000000000011111110000000000000000000000000000000"
+
+          # U
+          "0000000000000000000000011000011000000000000000000"
+          "0000000000000000000000011000011000000000000000000"
+          "0000000000000000000000011000011000000000000000000"
+          "0000000000000000000000011000011000000000000000000"
+          "0000000000000000000000011000011000000000000000000"
+          "0000000000000000000000011000011000000000000000000"
+          "0000000000000000000000001111110000000000000000000"
+
+          )
+
+          ROWS=${#GRID[@]}
+
+          echo "Drawing contribution art..."
+
+          for ((row=0; row<ROWS; row++))
+          do
+            LINE=${GRID[$row]}
+
+            for ((col=0; col<${#LINE}; col++))
+            do
+
+              PIXEL=${LINE:$col:1}
+
+              if [[ "$PIXEL" == "1" ]]; then
+
+                OFFSET=$((col * 7 + row))
+
+                COMMIT_DATE=$(date -d "$START_DATE +$OFFSET days" +"%Y-%m-%d")
+
+                HOUR=$((9 + RANDOM % 10))
+                MIN=$((RANDOM % 60))
+                SEC=$((RANDOM % 60))
+
+                FULL_DATE="$COMMIT_DATE $HOUR:$MIN:$SEC"
+
+                # Intensitas random
+                COMMITS=$((2 + RANDOM % 5))
+
+                echo "$FULL_DATE => $COMMITS commits"
+
+                for ((c=1; c<=COMMITS; c++))
+                do
+
+                  echo "Commit on $FULL_DATE" >> $FILE
+
+                  git add $FILE
+
+                  GIT_AUTHOR_DATE="$FULL_DATE" \
+                  GIT_COMMITTER_DATE="$FULL_DATE" \
+                  git commit -m "art: pixel $row-$col #$c"
+
+                done
+
+              fi
+
+            done
+
+          done
+
+      - name: Push
+        run: |
+          git push origin main
